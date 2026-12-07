@@ -1,11 +1,16 @@
 from pathlib import Path
+from django.core.exceptions import ImproperlyConfigured
+import os
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-SECRET_KEY = "django-insecure-fz+rts$^xo20n5*r-m4jtr^$g*fq(e*v13!he^c!)pdt@(gcl_"
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "django-insecure-dev-only-change-me")
 
-DEBUG = True
+DEBUG = os.environ.get("DJANGO_DEBUG", "True") == "True"
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [h.strip() for h in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+
+if not DEBUG and SECRET_KEY.startswith("django-insecure-dev-only"):
+    raise ImproperlyConfigured("Set DJANGO_SECRET_KEY when DJANGO_DEBUG is not True")
 
 
 # Application definition
